@@ -1,9 +1,10 @@
+@layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@clerk/themes/shadcn.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
 @theme inline {
   --color-background: hsl(var(--background));
@@ -198,4 +199,9 @@
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
   }
+}
+
+.cl-formFieldInput::placeholder {
+  color: #94a3b8;
+  opacity: 1;
 }

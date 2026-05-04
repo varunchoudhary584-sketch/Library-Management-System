@@ -1,10 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { Book, Users, LayoutDashboard, Clock, BookOpen, Menu, Library, ChevronRight } from "lucide-react";
+import { Book, Users, LayoutDashboard, Clock, BookOpen, Menu, Library, ChevronRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useClerk, useUser } from "@clerk/react";
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/books", label: "Catalog", icon: Book },
   { href: "/members", label: "Members", icon: Users },
   { href: "/borrowings", label: "Loans", icon: BookOpen },
@@ -44,6 +45,32 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+function UserFooter() {
+  const { signOut } = useClerk();
+  const { user } = useUser();
+  const name = user?.fullName || user?.primaryEmailAddress?.emailAddress || "User";
+  const initials = name.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
+
+  return (
+    <div className="flex items-center gap-2.5 px-2">
+      <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center shrink-0 text-white text-xs font-bold">
+        {initials}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-xs font-medium text-white/80 truncate">{name}</p>
+        <p className="text-[10px] text-white/35 truncate">{user?.primaryEmailAddress?.emailAddress ?? ""}</p>
+      </div>
+      <button
+        onClick={() => signOut({ redirectUrl: "/" })}
+        className="text-white/30 hover:text-white/70 transition-colors p-1 rounded"
+        title="Sign out"
+      >
+        <LogOut className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
+}
+
 function SidebarLogo() {
   return (
     <div className="px-6 py-5 border-b border-white/8">
@@ -73,16 +100,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <p className="px-6 text-[10px] font-semibold uppercase tracking-widest text-white/25 mb-2">Navigation</p>
           <NavItems />
         </div>
-        <div className="px-6 py-4 border-t border-white/8">
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-full bg-blue-500/20 flex items-center justify-center">
-              <Users className="w-3.5 h-3.5 text-blue-400" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-white/80">Administrator</p>
-              <p className="text-[10px] text-white/35">Full access</p>
-            </div>
-          </div>
+        <div className="px-4 py-4 border-t border-white/8">
+          <UserFooter />
         </div>
       </aside>
 
