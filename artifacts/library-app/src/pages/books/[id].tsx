@@ -2,6 +2,7 @@ import { useRoute, useLocation } from "wouter";
 import { useGetBook, useUpdateBook, useDeleteBook, getGetBookQueryKey, getListBooksQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Edit, Trash2, BookOpen, Hash, Calendar, Layers, Clock } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
