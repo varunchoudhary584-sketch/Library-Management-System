@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Library Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: books
+    description: Book catalog management
+  - name: members
+    description: Library member management
+  - name: borrowings
+    description: Book borrowing and returns
+  - name: dashboard
+    description: Dashboard statistics and insights
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,412 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /books:
+    get:
+      operationId: listBooks
+      tags: [books]
+      summary: List all books
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: genre
+          in: query
+          schema:
+            type: string
+        - name: available
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+    post:
+      operationId: createBook
+      tags: [books]
+      summary: Add a new book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                author:
+                  type: string
+                isbn:
+                  type: string
+                genre:
+                  type: string
+                publishedYear:
+                  type: integer
+                totalCopies:
+                  type: integer
+                description:
+                  type: string
+                coverUrl:
+                  type: string
+              required:
+                - title
+                - author
+                - isbn
+                - genre
+                - publishedYear
+                - totalCopies
+      responses:
+        "201":
+          description: Created book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+
+  /books/popular:
+    get:
+      operationId: getPopularBooks
+      tags: [books]
+      summary: Get most borrowed books
+      responses:
+        "200":
+          description: Popular books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PopularBook"
+
+  /books/{id}:
+    get:
+      operationId: getBook
+      tags: [books]
+      summary: Get a book by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Book details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: Not found
+    put:
+      operationId: updateBook
+      tags: [books]
+      summary: Update a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                author:
+                  type: string
+                isbn:
+                  type: string
+                genre:
+                  type: string
+                publishedYear:
+                  type: integer
+                totalCopies:
+                  type: integer
+                description:
+                  type: string
+                coverUrl:
+                  type: string
+              required:
+                - title
+                - author
+                - isbn
+                - genre
+                - publishedYear
+                - totalCopies
+      responses:
+        "200":
+          description: Updated book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+    delete:
+      operationId: deleteBook
+      tags: [books]
+      summary: Delete a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /members:
+    get:
+      operationId: listMembers
+      tags: [members]
+      summary: List all members
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive]
+      responses:
+        "200":
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+    post:
+      operationId: createMember
+      tags: [members]
+      summary: Register a new member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                phone:
+                  type: string
+                status:
+                  type: string
+                  enum: [active, inactive]
+              required:
+                - name
+                - email
+      responses:
+        "201":
+          description: Created member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+
+  /members/{id}:
+    get:
+      operationId: getMember
+      tags: [members]
+      summary: Get member by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Member details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "404":
+          description: Not found
+    put:
+      operationId: updateMember
+      tags: [members]
+      summary: Update member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                phone:
+                  type: string
+                status:
+                  type: string
+                  enum: [active, inactive]
+              required:
+                - name
+                - email
+      responses:
+        "200":
+          description: Updated member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+    delete:
+      operationId: deleteMember
+      tags: [members]
+      summary: Delete member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /borrowings:
+    get:
+      operationId: listBorrowings
+      tags: [borrowings]
+      summary: List borrowings
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [borrowed, returned, overdue]
+      responses:
+        "200":
+          description: List of borrowings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Borrowing"
+    post:
+      operationId: createBorrowing
+      tags: [borrowings]
+      summary: Check out a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bookId:
+                  type: integer
+                memberId:
+                  type: integer
+                dueAt:
+                  type: string
+              required:
+                - bookId
+                - memberId
+                - dueAt
+      responses:
+        "201":
+          description: Borrowing record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Borrowing"
+
+  /borrowings/overdue:
+    get:
+      operationId: getOverdueBorrowings
+      tags: [borrowings]
+      summary: Get overdue borrowings
+      responses:
+        "200":
+          description: Overdue borrowings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Borrowing"
+
+  /borrowings/{id}/return:
+    put:
+      operationId: returnBook
+      tags: [borrowings]
+      summary: Return a borrowed book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated borrowing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Borrowing"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +447,173 @@ components:
       required:
         - status
 
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        genre:
+          type: string
+        publishedYear:
+          type: integer
+        totalCopies:
+          type: integer
+        availableCopies:
+          type: integer
+        description:
+          type: string
+        coverUrl:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - author
+        - isbn
+        - genre
+        - publishedYear
+        - totalCopies
+        - availableCopies
+        - createdAt
+
+    PopularBook:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        genre:
+          type: string
+        borrowCount:
+          type: integer
+        coverUrl:
+          type: string
+      required:
+        - id
+        - title
+        - author
+        - genre
+        - borrowCount
+
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        membershipNumber:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+        joinedAt:
+          type: string
+        activeBorrowings:
+          type: integer
+      required:
+        - id
+        - name
+        - email
+        - membershipNumber
+        - status
+        - joinedAt
+        - activeBorrowings
+
+    Borrowing:
+      type: object
+      properties:
+        id:
+          type: integer
+        bookId:
+          type: integer
+        memberId:
+          type: integer
+        bookTitle:
+          type: string
+        bookAuthor:
+          type: string
+        memberName:
+          type: string
+        memberEmail:
+          type: string
+        borrowedAt:
+          type: string
+        dueAt:
+          type: string
+        returnedAt:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [borrowed, returned, overdue]
+      required:
+        - id
+        - bookId
+        - memberId
+        - bookTitle
+        - bookAuthor
+        - memberName
+        - memberEmail
+        - borrowedAt
+        - dueAt
+        - status
+
+    DashboardStats:
+      type: object
+      properties:
+        totalBooks:
+          type: integer
+        totalMembers:
+          type: integer
+        activeLoans:
+          type: integer
+        overdueLoans:
+          type: integer
+        booksAvailable:
+          type: integer
+        newMembersThisMonth:
+          type: integer
+      required:
+        - totalBooks
+        - totalMembers
+        - activeLoans
+        - overdueLoans
+        - booksAvailable
+        - newMembersThisMonth
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [checkout, return, new_member, new_book]
+        description:
+          type: string
+        memberName:
+          type: string
+        bookTitle:
+          type: string
+        occurredAt:
+          type: string
+      required:
+        - id
+        - type
+        - description
+        - occurredAt
